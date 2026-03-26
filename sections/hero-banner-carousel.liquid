@@ -1,0 +1,588 @@
+<hero-banner-carousel
+  id="HeroBannerCarousel-{{ section.id }}"
+  class="hero-banner-carousel"
+  style="--desktop-height: {{ section.settings.desktop_height }}px; --mobile-height: {{ section.settings.mobile_height }}vh;"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+  role="region"
+  aria-roledescription="{{ 'sections.slideshow.carousel' | t }}"
+  aria-label="{{ section.settings.accessibility_info | escape }}"
+>
+  <div class="hero-banner-carousel__track" id="HeroBannerTrack-{{ section.id }}">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        if forloop.first
+          assign loading = 'eager'
+          assign fetchpriority = 'high'
+        else
+          assign loading = 'lazy'
+          assign fetchpriority = 'auto'
+        endif
+      -%}
+      <div
+        class="hero-banner-carousel__slide{% if forloop.first %} is-active{% endif %}"
+        id="HeroBannerSlide-{{ section.id }}-{{ forloop.index }}"
+        {{ block.shopify_attributes }}
+        role="group"
+        aria-roledescription="{{ 'sections.slideshow.slide' | t }}"
+        aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+      >
+        <div class="hero-banner-carousel__media">
+          {%- if block.settings.image != blank -%}
+            {{- block.settings.image
+              | image_url: width: 3840
+              | image_tag:
+                loading: loading,
+                fetchpriority: fetchpriority,
+                widths: '375, 550, 750, 1100, 1500, 1780, 2000, 3840',
+                sizes: '100vw',
+                class: 'hero-banner-carousel__image'
+            -}}
+          {%- else -%}
+            {%- assign placeholder = forloop.index | modulo: 2 -%}
+            {%- if placeholder == 1 -%}
+              {{ 'hero-apparel-2' | placeholder_svg_tag: 'placeholder-svg hero-banner-carousel__image hero-banner-carousel__image--placeholder' }}
+            {%- else -%}
+              {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg hero-banner-carousel__image hero-banner-carousel__image--placeholder' }}
+            {%- endif -%}
+          {%- endif -%}
+          <div
+            class="hero-banner-carousel__overlay"
+            style="--overlay-opacity: {{ block.settings.overlay_opacity | divided_by: 100.0 }}"
+          ></div>
+        </div>
+
+        <div class="hero-banner-carousel__content">
+          {%- if block.settings.heading != blank -%}
+            <h2 class="hero-banner-carousel__heading">{{ block.settings.heading }}</h2>
+          {%- endif -%}
+          {%- if block.settings.subheading != blank -%}
+            <p class="hero-banner-carousel__subheading">{{ block.settings.subheading }}</p>
+          {%- endif -%}
+          {%- if block.settings.btn_primary_label != blank or block.settings.btn_secondary_label != blank -%}
+            <div class="hero-banner-carousel__buttons">
+              {%- if block.settings.btn_primary_label != blank -%}
+                <a
+                  href="{{ block.settings.btn_primary_url | default: '#' }}"
+                  class="hero-banner-carousel__btn hero-banner-carousel__btn--primary"
+                >
+                  {{- block.settings.btn_primary_label -}}
+                </a>
+              {%- endif -%}
+              {%- if block.settings.btn_secondary_label != blank -%}
+                <a
+                  href="{{ block.settings.btn_secondary_url | default: '#' }}"
+                  class="hero-banner-carousel__btn hero-banner-carousel__btn--secondary"
+                >
+                  {{- block.settings.btn_secondary_label -}}
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+
+  {%- if section.blocks.size > 1 -%}
+    <button
+      type="button"
+      class="hero-banner-carousel__arrow hero-banner-carousel__arrow--prev"
+      aria-label="{{ 'sections.slideshow.previous_slideshow' | t }}"
+      aria-controls="HeroBannerTrack-{{ section.id }}"
+    >
+      <span class="svg-wrapper">
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </span>
+    </button>
+    <button
+      type="button"
+      class="hero-banner-carousel__arrow hero-banner-carousel__arrow--next"
+      aria-label="{{ 'sections.slideshow.next_slideshow' | t }}"
+      aria-controls="HeroBannerTrack-{{ section.id }}"
+    >
+      <span class="svg-wrapper">
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </span>
+    </button>
+
+    <div class="hero-banner-carousel__dots" role="tablist">
+      {%- for block in section.blocks -%}
+        <button
+          type="button"
+          class="hero-banner-carousel__dot{% if forloop.first %} is-active{% endif %}"
+          data-index="{{ forloop.index0 }}"
+          role="tab"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          aria-controls="HeroBannerSlide-{{ section.id }}-{{ forloop.index }}"
+          aria-label="{{ 'sections.slideshow.load_slide' | t }} {{ forloop.index }} {{ 'general.slider.of' | t }} {{ section.blocks.size }}"
+        ></button>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</hero-banner-carousel>
+
+{% stylesheet %}
+  .hero-banner-carousel {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* ---- Track ---- */
+  .hero-banner-carousel__track {
+    display: flex;
+    transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: transform;
+  }
+
+  /* ---- Slide ---- */
+  .hero-banner-carousel__slide {
+    position: relative;
+    min-width: 100%;
+    height: var(--desktop-height);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  /* ---- Media / image ---- */
+  .hero-banner-carousel__media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .hero-banner-carousel__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .hero-banner-carousel__image--placeholder {
+    background: #f0f0f0;
+  }
+
+  /* ---- Overlay (single property → CSS variable) ---- */
+  .hero-banner-carousel__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0 / var(--overlay-opacity, 0.3));
+  }
+
+  /* ---- Content: left-aligned ---- */
+  .hero-banner-carousel__content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 8rem;
+    max-width: 62%;
+    color: #fff;
+  }
+
+  .hero-banner-carousel__heading {
+    font-family: var(--font-heading-family, Poppins, sans-serif);
+    font-weight: var(--font-heading-weight, 700);
+    font-size: clamp(2.8rem, 4vw, 5.6rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.6rem;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .hero-banner-carousel__subheading {
+    font-size: clamp(1.4rem, 1.6vw, 2rem);
+    line-height: 1.55;
+    margin: 0 0 3.2rem;
+    opacity: 0.92;
+    max-width: 54rem;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ---- Buttons ---- */
+  .hero-banner-carousel__buttons {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-banner-carousel__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.4rem 3.2rem;
+    border-radius: 0.8rem;
+    font-weight: 600;
+    font-size: 1.4rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .hero-banner-carousel__btn--primary {
+    background-color: #ff969d;
+    border-color: #ff969d;
+    color: #fff;
+  }
+
+  .hero-banner-carousel__btn--primary:hover,
+  .hero-banner-carousel__btn--primary:focus-visible {
+    background-color: #000;
+    border-color: #000;
+    transform: translateY(-2px);
+  }
+
+  .hero-banner-carousel__btn--secondary {
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, 0.85);
+    color: #fff;
+  }
+
+  .hero-banner-carousel__btn--secondary:hover,
+  .hero-banner-carousel__btn--secondary:focus-visible {
+    background-color: #000;
+    border-color: #000;
+    transform: translateY(-2px);
+  }
+
+  /* ---- Arrows ---- */
+  .hero-banner-carousel__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.8rem;
+    height: 4.8rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .hero-banner-carousel__arrow:hover,
+  .hero-banner-carousel__arrow:focus-visible {
+    background-color: rgba(255, 255, 255, 0.35);
+    outline: none;
+  }
+
+  .hero-banner-carousel__arrow .svg-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .hero-banner-carousel__arrow .icon-caret {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .hero-banner-carousel__arrow--prev {
+    left: 2.4rem;
+  }
+
+  .hero-banner-carousel__arrow--prev .icon-caret {
+    transform: rotate(90deg);
+  }
+
+  .hero-banner-carousel__arrow--next {
+    right: 2.4rem;
+  }
+
+  .hero-banner-carousel__arrow--next .icon-caret {
+    transform: rotate(-90deg);
+  }
+
+  /* ---- Dots ---- */
+  .hero-banner-carousel__dots {
+    position: absolute;
+    bottom: 2.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+  }
+
+  .hero-banner-carousel__dot {
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .hero-banner-carousel__dot.is-active {
+    background-color: #ff969d;
+    border-color: #ff969d;
+    transform: scale(1.35);
+  }
+
+  .hero-banner-carousel__dot:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  /* ---- Mobile (--mobile-height overrides --desktop-height at breakpoint) ---- */
+  @media screen and (max-width: 749px) {
+    .hero-banner-carousel__slide {
+      height: var(--mobile-height);
+    }
+
+    .hero-banner-carousel__content {
+      padding: 2.4rem;
+      max-width: 100%;
+    }
+
+    .hero-banner-carousel__arrow {
+      width: 3.6rem;
+      height: 3.6rem;
+    }
+
+    .hero-banner-carousel__arrow--prev {
+      left: 1.2rem;
+    }
+
+    .hero-banner-carousel__arrow--next {
+      right: 1.2rem;
+    }
+
+    .hero-banner-carousel__btn {
+      padding: 1.2rem 2.4rem;
+      font-size: 1.3rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  class HeroBannerCarousel extends HTMLElement {
+    constructor() {
+      super();
+      this.track    = this.querySelector('.hero-banner-carousel__track');
+      this.slides   = this.querySelectorAll('.hero-banner-carousel__slide');
+      this.dots     = this.querySelectorAll('.hero-banner-carousel__dot');
+      this.prevBtn  = this.querySelector('.hero-banner-carousel__arrow--prev');
+      this.nextBtn  = this.querySelector('.hero-banner-carousel__arrow--next');
+      this.current  = 0;
+      this.total    = this.slides.length;
+      this.autoplay = this.dataset.autoplay === 'true';
+      this.speed    = parseInt(this.dataset.speed, 10) || 5000;
+      this.timer    = null;
+      this.touchStartX = 0;
+    }
+
+    connectedCallback() {
+      if (this.total <= 1) return;
+
+      this.prevBtn?.addEventListener('click', () => this.go(this.current - 1));
+      this.nextBtn?.addEventListener('click', () => this.go(this.current + 1));
+
+      this.dots.forEach((dot) => {
+        dot.addEventListener('click', () => this.go(parseInt(dot.dataset.index, 10)));
+      });
+
+      this.addEventListener('touchstart', (e) => {
+        this.touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      this.addEventListener('touchend', (e) => {
+        const diff = this.touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) this.go(diff > 0 ? this.current + 1 : this.current - 1);
+      }, { passive: true });
+
+      if (this.autoplay) {
+        this.startAutoplay();
+        this.addEventListener('mouseenter', () => this.stopAutoplay());
+        this.addEventListener('mouseleave', () => this.startAutoplay());
+      }
+    }
+
+    go(index) {
+      const prev = this.current;
+      this.current = (index + this.total) % this.total;
+
+      this.track.style.transform = `translateX(-${this.current * 100}%)`;
+
+      this.slides[prev].classList.remove('is-active');
+      this.slides[this.current].classList.add('is-active');
+
+      if (this.dots[prev]) {
+        this.dots[prev].classList.remove('is-active');
+        this.dots[prev].setAttribute('aria-selected', 'false');
+      }
+      if (this.dots[this.current]) {
+        this.dots[this.current].classList.add('is-active');
+        this.dots[this.current].setAttribute('aria-selected', 'true');
+      }
+    }
+
+    startAutoplay() {
+      this.stopAutoplay();
+      this.timer = setInterval(() => this.go(this.current + 1), this.speed);
+    }
+
+    stopAutoplay() {
+      clearInterval(this.timer);
+    }
+  }
+
+  customElements.define('hero-banner-carousel', HeroBannerCarousel);
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Hero Banner Carousel",
+  "tag": "section",
+  "class": "section-hero-banner-carousel",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop height",
+      "min": 400,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 740
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "default": 60
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Change slides every",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "accessibility_info",
+      "label": "Accessibility label",
+      "info": "Describes the slideshow for screen readers.",
+      "default": "Slideshow about our products"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Overlay opacity",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "default": 30
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Welcome to Kiddo Frames"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "Handcrafted frames for little hearts"
+        },
+        {
+          "type": "header",
+          "content": "Primary button"
+        },
+        {
+          "type": "text",
+          "id": "btn_primary_label",
+          "label": "Label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "btn_primary_url",
+          "label": "Link"
+        },
+        {
+          "type": "header",
+          "content": "Secondary button"
+        },
+        {
+          "type": "text",
+          "id": "btn_secondary_label",
+          "label": "Label",
+          "default": "View Collections"
+        },
+        {
+          "type": "url",
+          "id": "btn_secondary_url",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Banner Carousel",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}
